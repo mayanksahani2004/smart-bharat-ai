@@ -2,7 +2,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { CIVIC_AI_SYSTEM_PROMPT } from '@/lib/constants/prompts';
 
-export const runtime = 'edge';
+// export const runtime = 'edge';
 
 const LANGUAGE_MAP: Record<string, string> = {
   hi: 'Hindi (Devanagari script)',
@@ -18,7 +18,18 @@ async function callOpenRouter(
   maxTokens = 1200,
 ) {
   const apiKey = process.env.OPENROUTER_API_KEY;
+  if (!apiKey) {
+    throw new Error("OPENROUTER_API_KEY is missing");
+  }
+  console.log("========== AI ROUTE ==========");
+  console.log("API KEY:", !!apiKey);
+  console.log("MODEL:", process.env.OPENROUTER_MODEL);
+  console.log("APP URL:", process.env.NEXT_PUBLIC_APP_URL);
+  console.log("==============================");
   const model = process.env.OPENROUTER_MODEL || 'google/gemini-2.5-flash';
+
+  console.log("Using model:", model);
+  console.log("Messages:", messages.length);
 
   const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
     method: 'POST',
@@ -41,11 +52,21 @@ async function callOpenRouter(
 
   if (!response.ok) {
     const errText = await response.text();
-    throw new Error(`OpenRouter API error ${response.status}: ${errText}`);
-  }
+
+    console.error("Status:", response.status);
+    console.error("Response:", errText);
+
+    throw new Error(
+        `OpenRouter API error ${response.status}: ${errText}`
+    );
+}
 
   const data = await response.json();
-  return data.choices?.[0]?.message?.content || 'I could not generate a response. Please try again.';
+
+  if (!data.choices || data.choices.length === 0) {
+    throw new Error("OpenRouter returned no choices");
+  }
+  return data.choices[0].message.content;
 }
 
 // ─── Main chat endpoint ───────────────────────────────────────────────────────
@@ -62,10 +83,21 @@ export async function POST(req: NextRequest) {
       userProfile?: Record<string, string>;
     };
 
-    const apiKey = process.env.OPENROUTER_API_KEY;
-    if (!apiKey || apiKey === 'your_openrouter_api_key_here') {
-      return getMockResponse(messages);
+    console.log("Mode:", mode);
+    console.log("Language:", language);
+    console.log("Messages:", messages.length);
+
+    if (!messages || !Array.isArray(messages)) {
+    return NextResponse.json(
+        { error: "Invalid request payload" },
+        { status: 400 }
+    );
     }
+
+    // const apiKey = process.env.OPENROUTER_API_KEY;
+    // if (!apiKey || apiKey.trim() === "" || apiKey === "your_openrouter_api_key_here") {
+    //   return getMockResponse(messages);
+    // }
 
     // Build language-aware system prompt
     const langName = language && language !== 'en' ? LANGUAGE_MAP[language] : null;
@@ -210,7 +242,9 @@ Recommend 3-5 most relevant schemes. Be specific, not generic.`;
 
   } catch (error: unknown) {
     const errMsg = error instanceof Error ? error.message : String(error);
-    console.error('AI route error:', errMsg);
+    console.error("========== ERROR ==========");
+    console.error(error);
+    console.error("===========================");
 
     // Graceful fallback to mock
     const msgs = (parsedBody?.messages as Array<{ role: string; content: string }>) || [];
@@ -218,12 +252,18 @@ Recommend 3-5 most relevant schemes. Be specific, not generic.`;
       return getMockResponse(msgs);
     }
 
-    return NextResponse.json({
-      content: `I'm experiencing a temporary issue connecting to the AI service. Please try again.\n\n_Debug: ${errMsg}_`,
-      error: true,
-    });
-  }
-}
+    return NextResponse.json(
+    {
+        content: "Unable to connect to AI service.",
+        debug: errMsg,
+        success: false
+    },
+    {
+        status: 500
+    }
+      );
+    }
+   }
 
 function getMockResponse(messages: Array<{ role: string; content: string }>) {
   const lastMessage = messages[messages.length - 1]?.content?.toLowerCase() || '';

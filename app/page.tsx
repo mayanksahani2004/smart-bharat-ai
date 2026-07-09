@@ -12,6 +12,7 @@ import {
 import { useTranslation } from '@/lib/hooks/useTranslation';
 import { useApp } from '@/lib/context/AppContext';
 import { cn } from '@/lib/utils';
+import type { Language } from '@/lib/types';
 
 function StatCard({ stat, index }: { stat: { label: string; value: number; suffix: string; icon: React.ComponentType<{ size: number; className?: string }>; color: string }; index: number }) {
   const ref = useRef(null);
@@ -190,7 +191,7 @@ export default function LandingPage() {
           ].map(lang => (
             <button
               key={lang.code}
-              onClick={() => setLanguage(lang.code as any)}
+              onClick={() => setLanguage(lang.code as Language)}
               className={cn(
                 'px-3 py-1 rounded-full border text-xs transition-all cursor-pointer',
                 currentLanguage === lang.code

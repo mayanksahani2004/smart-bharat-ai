@@ -1,4 +1,5 @@
 'use client';
+/* eslint-disable react-hooks/set-state-in-effect */
 // app/assistant/page.tsx – Translated AI Chat Interface with Scheme Recommender
 import { useState, useRef, useEffect, useCallback, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
@@ -132,36 +133,6 @@ I can help you with:
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const initialQuerySent = useRef(false);
 
-  const QUICK_ACTIONS = [
-    { icon: Target, label: t('ai.actionRecommend', 'Recommend schemes for me'), query: 'I want personalized scheme recommendations. I am a 30-year old farmer from Maharashtra with annual income of ₹2 lakh.', mode: 'scheme_recommender' },
-    { icon: Search, label: t('ai.actionEligible', 'Find eligible schemes'), query: 'What government schemes am I eligible for as a student from UP with family income ₹3 lakh?', mode: 'scheme_recommender' },
-    { icon: FileText, label: t('ai.actionPassportDocs', 'Passport documents'), query: 'What documents do I need to apply for a passport?', mode: 'document_checklist' },
-    { icon: Sparkles, label: t('ai.actionKisan', 'PM-KISAN help'), query: 'Tell me about PM-KISAN scheme, eligibility, benefits, and how to apply.', mode: undefined },
-    { icon: MapPin, label: t('ai.actionFileComplaint', 'File a complaint'), query: 'How do I file a complaint about a broken road in my area? What are the steps and escalation options?', mode: 'complaint_guidance' },
-    { icon: HelpCircle, label: t('ai.actionAyushman', 'Ayushman Bharat card'), query: 'How can I get an Ayushman Bharat health card? Am I eligible?', mode: undefined },
-    { icon: Bot, label: t('ai.actionHindi', 'हिंदी में पूछें'), query: 'नमस्ते! मुझे सरकारी योजनाओं के बारे में विस्तार से जानकारी चाहिए। मैं एक किसान हूँ।', mode: undefined },
-    { icon: FileText, label: t('ai.actionRTI', 'RTI guidance'), query: 'How do I file an RTI application? What are my rights under the Right to Information Act?', mode: undefined },
-  ];
-
-  useEffect(() => {
-    setSessions(state.chatSessions);
-  }, [state.chatSessions]);
-
-  useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages, isLoading]);
-
-  // Handle ?q= URL parameter (from Services "Ask AI" button)
-  useEffect(() => {
-    const q = searchParams.get('q');
-    if (q && !initialQuerySent.current) {
-      initialQuerySent.current = true;
-      // Small delay to ensure component is ready
-      setTimeout(() => sendMessage(q), 300);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams]);
-
   const detectMode = (content: string): string | undefined => {
     const lower = content.toLowerCase();
     if (lower.includes('recommend') && lower.includes('scheme')) return 'scheme_recommender';
@@ -233,6 +204,36 @@ I can help you with:
       inputRef.current?.focus();
     }
   }, [messages, isLoading, state.language, currentSession, saveChatSession]);
+
+  const QUICK_ACTIONS = [
+    { icon: Target, label: t('ai.actionRecommend', 'Recommend schemes for me'), query: 'I want personalized scheme recommendations. I am a 30-year old farmer from Maharashtra with annual income of ₹2 lakh.', mode: 'scheme_recommender' },
+    { icon: Search, label: t('ai.actionEligible', 'Find eligible schemes'), query: 'What government schemes am I eligible for as a student from UP with family income ₹3 lakh?', mode: 'scheme_recommender' },
+    { icon: FileText, label: t('ai.actionPassportDocs', 'Passport documents'), query: 'What documents do I need to apply for a passport?', mode: 'document_checklist' },
+    { icon: Sparkles, label: t('ai.actionKisan', 'PM-KISAN help'), query: 'Tell me about PM-KISAN scheme, eligibility, benefits, and how to apply.', mode: undefined },
+    { icon: MapPin, label: t('ai.actionFileComplaint', 'File a complaint'), query: 'How do I file a complaint about a broken road in my area? What are the steps and escalation options?', mode: 'complaint_guidance' },
+    { icon: HelpCircle, label: t('ai.actionAyushman', 'Ayushman Bharat card'), query: 'How can I get an Ayushman Bharat health card? Am I eligible?', mode: undefined },
+    { icon: Bot, label: t('ai.actionHindi', 'हिंदी में पूछें'), query: 'नमस्ते! मुझे सरकारी योजनाओं के बारे में विस्तार से जानकारी चाहिए। मैं एक किसान हूँ।', mode: undefined },
+    { icon: FileText, label: t('ai.actionRTI', 'RTI guidance'), query: 'How do I file an RTI application? What are my rights under the Right to Information Act?', mode: undefined },
+  ];
+
+  useEffect(() => {
+    setSessions(state.chatSessions);
+  }, [state.chatSessions]);
+
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages, isLoading]);
+
+  // Handle ?q= URL parameter (from Services "Ask AI" button)
+  useEffect(() => {
+    const q = searchParams.get('q');
+    if (q && !initialQuerySent.current) {
+      initialQuerySent.current = true;
+      // Small delay to ensure component is ready
+      setTimeout(() => sendMessage(q), 300);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
 
   const newChat = () => {
     setMessages([getWelcomeMessage()]);

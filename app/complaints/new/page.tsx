@@ -1,7 +1,6 @@
 'use client';
 // app/complaints/new/page.tsx – Translated
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { useForm } from 'react-hook-form';
@@ -36,7 +35,6 @@ const INDIAN_STATES = [
 ];
 
 export default function NewComplaintPage() {
-  const router = useRouter();
   const { addComplaint } = useApp();
   const { t } = useTranslation();
   const [submitted, setSubmitted] = useState(false);

@@ -11,7 +11,7 @@ import {
 import { useApp } from '@/lib/context/AppContext';
 import { useTranslation } from '@/lib/hooks/useTranslation';
 import type { Complaint, ComplaintStatus, ComplaintCategory } from '@/lib/types';
-import { timeAgo, formatDate, cn } from '@/lib/utils';
+import { timeAgo, formatDate } from '@/lib/utils';
 
 function StatusBadge({ status }: { status: ComplaintStatus }) {
   const { t } = useTranslation();

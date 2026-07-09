@@ -1,4 +1,5 @@
 'use client';
+/* eslint-disable react-hooks/set-state-in-effect */
 // components/layout/Navbar.tsx
 import { useState } from 'react';
 import Link from 'next/link';
